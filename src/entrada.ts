@@ -1,14 +1,17 @@
 import type { Interface } from "node:readline/promises";
 
-type Resultado<T> = { ok: true, valor: T } | { ok: false, error: string };
-//Funcion inpura:
+// Al colocar: <T> los atributos tipo T pueden tener el valor que se elija o undefined ejemplo: const variable: Resultado<number>{ok:false,valor:2};
+type Resultado<T> = { ok: boolean; valor?: T; error?:string} // ? significa es opcional puede ser undefined.
+
+
+//Funcion inpura y de orden superior ya que ingresa como parametro una funcion.
 export async function pedir<T>(rl: Interface, mensaje: string, validar: (entrada:string) => Resultado<T>): Promise<T>
 {   
     try
     {
         const entrada = await rl.question(mensaje);
         const resultado=validar(entrada);
-        if (resultado.ok)
+        if (resultado.ok && resultado.valor !== undefined) 
         {
             return resultado.valor;
         }
@@ -22,12 +25,10 @@ export async function pedir<T>(rl: Interface, mensaje: string, validar: (entrada
     catch(error)
     {
        console.log(`Ocurrio un error inesperado: ${error}`);
-    }
-    finally{
-    return pedir(rl, mensaje, validar);
+       return pedir(rl, mensaje, validar);
     }
 }
-// funcion pura:
+// funcion pura, se elije como retorno Resultado<string> ya que Resultado esta definido Resultado<T> entonces en este caso devuelve string o undefined.
 export function validarDato(entrada: string, opcionesValidas: string[] | null, obligatorio: boolean): Resultado<string>
 {
     if (opcionesValidas)
@@ -54,7 +55,7 @@ export function validarDato(entrada: string, opcionesValidas: string[] | null, o
         }
     }
 }
-// funcion pura:
+// funcion pura, Se devuelve objeto tipo Resultado que es string o undefined
 export function validarFecha(entrada: string, editar: boolean, hoy: Date): Resultado<string>
 {
     const fechaSinHora=new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())
@@ -88,7 +89,7 @@ export function validarFecha(entrada: string, editar: boolean, hoy: Date): Resul
     }
 }
 
-//funcion pura:
+//funcion pura, Se devulve el objeto tipo Resultado que es number o undefined.
 export function validarNumero(entrada: string, min: number | undefined, max: number | undefined): Resultado<number>
 {
     const texto = entrada.trim();
@@ -119,4 +120,25 @@ export function validarNumero(entrada: string, min: number | undefined, max: num
 }
 
 
+// composcion de funciones:
+export function encadenar(primera: (entrada: string) => string,  segunda: (entrada: string) => string, tercera: (entrada: string) => string): (entrada: string) => string {
+    return function (entrada: string): string 
+    {
+        const paso1 = primera(entrada);
+        const paso2 = segunda(paso1);
+        return tercera(paso2);
+    };
+}
 
+
+export function sacarTildes(entrada: string): string {
+    return entrada.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+export function sacarEspacios(entrada:string):string
+{
+    return entrada.trim();
+}
+export function aMinusculas(entrada:string):string
+{
+    return entrada.toLocaleLowerCase();
+}

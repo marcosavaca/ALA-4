@@ -35,31 +35,7 @@ export class Tarea
                 nuevaDificultad
             );   
     }
-    // funcion pura.
-    coincideEstado(condicion: string | null): boolean
-    {
-        return condicion === null || this.estado === condicion;
-    }
-    // funcion pura.
-    coincideTitulo(buscar: string): boolean
-    {
-        return this.titulo.toLowerCase().includes(buscar.toLowerCase());    
-    }
-    coincideDescripcion(buscar:string):boolean
-    {
-        if(this.descripcion!=null)
-        {
-        return this.descripcion.toLowerCase().includes(buscar.toLowerCase());  
-        }
-        else
-        {
-        return false;
-        }
-    }
-    coincideDificultad(dificultad:number):boolean
-    {
-        return this.dificultad === dificultad;
-    }
+ 
     //funciion no pura:
     mostrarDetalle():void
     {

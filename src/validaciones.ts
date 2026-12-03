@@ -117,22 +117,53 @@ let ultimaEdicion,fechaCreacion;
 
 export function filtrarPorTitulo(buscar:string,listaDeTareas:Tarea[]):Tarea[]
 {
-return listaDeTareas.filter((tarea) => tarea.coincideTitulo(buscar));
+return listaDeTareas.filter(coincideTitulo(buscar));
 }
+
+    function coincideTitulo(buscar:string):(elemento:Tarea)=>boolean
+    {
+    return function (elemento:Tarea):boolean
+    {
+        return elemento.titulo.toLocaleLowerCase().includes(buscar.toLocaleLowerCase());
+    }
+    }
 
 export function filtrarPorEstado(condicion:string | null,listaDeTareas:Tarea[]):Tarea[]
 {
     if(condicion===null){
         return listaDeTareas;
     }
-return listaDeTareas.filter((tarea) => tarea.coincideEstado(condicion));
+return listaDeTareas.filter(coincideEstado(condicion));
 }
 
-export function filtrarPorDescripcion(condicion:string,listaDeTareas:Tarea[]): Tarea[]
+    function coincideEstado(condicion:string):(elemento:Tarea)=>boolean
+    {
+    return function(elemento:Tarea):boolean
+    {
+     return elemento.estado.toLowerCase().includes(condicion.toLocaleLowerCase());
+    }
+    }
+
+export function filtrarPorDescripcion(descripcion:string,listaDeTareas:Tarea[]): Tarea[]
 {
-return listaDeTareas.filter((tarea)=> tarea.coincideDescripcion(condicion));
+return listaDeTareas.filter(coincideDescripcion(descripcion));
 }
-export function filtrarPorDificultad(condicion:number,listaDeTareas:Tarea[]): Tarea[]
+    function coincideDescripcion(descripcion:string):(elemento:Tarea)=>boolean
+    {
+    return function(elemento:Tarea):boolean
+    {
+     return elemento.estado.toLowerCase().includes(descripcion.toLocaleLowerCase());
+    }
+    }
+
+export function filtrarPorDificultad(dificultad:number,listaDeTareas:Tarea[]): Tarea[]
 {
-return listaDeTareas.filter((tarea)=> tarea.coincideDificultad(condicion));
+  return listaDeTareas.filter(coincideDificultad(dificultad));
 }
+    function coincideDificultad(dificultad:number):(elemento:Tarea)=>boolean
+    {
+    return function(elemento:Tarea):boolean
+    {
+     return elemento.dificultad===dificultad;
+    }
+    }

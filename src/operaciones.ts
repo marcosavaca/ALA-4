@@ -1,4 +1,4 @@
-import { pedir,validarDato, validarFecha, validarNumero } from "./entrada.ts";
+import { pedir,validarDato, validarFecha, validarNumero,encadenar,sacarEspacios,sacarTildes,aMinusculas } from "./entrada.ts";
 import { Tarea } from "./tipos.ts";
 import {control,resolverEdicionFecha,creacionFecha,filtrarPorDescripcion,filtrarPorDificultad,filtrarPorTitulo,filtrarPorEstado} from "./validaciones.ts"
 import {imprimirTarea} from "./mostrar.ts";
@@ -84,7 +84,10 @@ export async function buscarTareas(rl:Interface, listaDeTareas:Tarea[]): Promise
         {
          case 1:
             const titulo= await pedir(rl,"Ingrese el titulo de la tarea a buscar \n",(e)=>validarDato(e,null,false));
-              return await imprimirTarea(rl,true,listaDeTareas,filtrarPorTitulo(titulo,listaDeTareas));     
+            
+            // Composicion de funciones, ya que encadenar es de orden superior y reciba mas de 2 funciones como parametros y crea una nueva funcion:
+             const normalizar = encadenar(sacarEspacios, aMinusculas, sacarTildes);
+              return await imprimirTarea(rl,true,listaDeTareas,filtrarPorTitulo(normalizar(titulo),listaDeTareas));     
             break;
         case 2:
             const descripcion= await pedir(rl,"Ingrese la descripcion de la tarea a buscar \n",(e)=>validarDato(e,null,false));
@@ -133,8 +136,9 @@ function crearTarea(titulous: string, descripcionus: string | null, estadous: st
 export function ordenarTareas(criterio: number, listaDeTareas: Tarea[]): Tarea[]
 {
     // Primero se invoca a comparadorPor con el criterio
-    // Segundo comparadoPor devulve una funcion que compara.
-    // Luego se sigue invocando a  esa funcion que devolvio comparadoPor hasta que se acabe la totalidad de la comparacion.
+    // Segundo comparadoPor devulve el callback.
+    // Luego se sigue invocando al callback hasta que se acabe la comparacion en todos los elementos del array.
+    //funcion de orden superior porque sort tiene un callback que es devuelto por compararPor.
     return [...listaDeTareas].sort(comparadorPor(criterio));
 }
 function compararFechas(a: Date | null, b: Date | null): number
@@ -153,25 +157,36 @@ function compararFechas(a: Date | null, b: Date | null): number
     }
     return a.getTime() - b.getTime();
 }
-//funcion que devuelve funciones:
-export function comparadorPor(criterio: number)
+
+type Alfabetico={
+   [estado:string]:number;
+}
+const variableComparacion:Alfabetico={
+P:1,
+E:2,
+T:3,  // De esta forma si se compara una pendiente con una terminada entonces el elemento pendiente pasa a estar en los primeros puestos.
+C:4 // Ya que el .sort >0  entonces a mayor que b y pasa despues, <0 a menor que b y pasa antes, ===0 entonces son iguales se deja como esta.
+};
+//funcion que devuelve funciones, HOF:
+export function comparadorPor(criterio: number):(a:Tarea,b:Tarea)=>number
 {
     if (criterio === 1)
     {
-        return function(a: Tarea, b: Tarea) {
-            return a.titulo.localeCompare(b.titulo);
+        return function(a: Tarea, b: Tarea):number {
+            return variableComparacion[a.estado]-variableComparacion[b.estado];
         };
     }
     else if (criterio === 2)
     {
-        return function(a: Tarea, b: Tarea) {
+        return function(a: Tarea, b: Tarea):number {
             return a.dificultad - b.dificultad;
         };
     }
     else
     {
-        return function(a: Tarea, b: Tarea) {
+        return function(a: Tarea, b: Tarea):number {
             return compararFechas(a.fechaCreacion, b.fechaCreacion);
         };
     }
 }
+

@@ -24,7 +24,7 @@ export async function imprimirTarea(rl:Interface,tituloBuscar:boolean,listaDeTar
          console.log("Estas son todas tus tareas!: \n");
         }
         // llamada a nueva funcion evitando el for.
-        console.log(imprimirTitulos(tareasFiltradas));
+        console.log(tareasFiltradas.map(imprimirSoloTitulos)); 
 
 
         console.log("¿Deseas ver los detalles de alguna? \n");
@@ -84,7 +84,7 @@ export async function imprimirTarea(rl:Interface,tituloBuscar:boolean,listaDeTar
     }
 
 //funcion pura que evita el for en imprimirTarea
-export function imprimirTitulos(tareas: Tarea[]): string
+export function imprimirSoloTitulos(elemento:Tarea): string
 {
-    return tareas.map((tarea, i) => `${i + 1} ${tarea.titulo}`).join("\n");
+ return `El titulo de la tarea es: ${elemento.titulo} \n `;
 }

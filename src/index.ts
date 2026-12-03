@@ -47,7 +47,7 @@ async function menu(rl:Interface,listaDeTareas:Tarea[]): Promise<void>
             break;
             case 4:
                 console.log("Por cual criterio desea ordenar?: \n");
-                console.log("1- Por titulo de forma alfabetica \n");
+                console.log("1- Por estado de forma alfabetica \n");
                 console.log("2- Por nivel \n");
                 console.log("3- Por fecha creacion \n")
                 const  criterio=await pedir(rl,">\n",(e)=> validarNumero(e,1,3));
