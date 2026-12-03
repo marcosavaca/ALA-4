@@ -18,15 +18,14 @@ export async function pedir<T>(rl: Interface, mensaje: string, validar: (entrada
         else
         {
             console.log(resultado.error);
-            //llamada recursion sin while
-            return pedir(rl, mensaje, validar);
         }
     }
     catch(error)
     {
        console.log(`Ocurrio un error inesperado: ${error}`);
-       return pedir(rl, mensaje, validar);
     }
+    //Llamada recursion sin while.
+     return pedir(rl, mensaje, validar);
 }
 // funcion pura, se elije como retorno Resultado<string> ya que Resultado esta definido Resultado<T> entonces en este caso devuelve string o undefined.
 export function validarDato(entrada: string, opcionesValidas: string[] | null, obligatorio: boolean): Resultado<string>
@@ -73,8 +72,7 @@ export function validarFecha(entrada: string, editar: boolean, hoy: Date): Resul
     }
 
     const [anio, mes, dia] = entrada.split("-").map(Number);
-    const fecha = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())
-
+    const fecha = new Date(anio, mes - 1, dia);
     if (fecha.getFullYear() !== anio || fecha.getMonth() !== mes - 1 || fecha.getDate() !== dia)
     {
         return { ok: false, error: "Mes y/o día no válidos\n" };

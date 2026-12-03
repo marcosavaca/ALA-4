@@ -84,7 +84,7 @@ export async function imprimirTarea(rl:Interface,tituloBuscar:boolean,listaDeTar
     }
 
 //funcion pura que evita el for en imprimirTarea
-export function imprimirSoloTitulos(elemento:Tarea): string
+export function imprimirSoloTitulos(elemento:Tarea,indice:number): string
 {
- return `El titulo de la tarea es: ${elemento.titulo} \n `;
+     return `${indice + 1}. ${elemento.titulo}`;
 }

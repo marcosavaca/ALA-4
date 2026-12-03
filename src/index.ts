@@ -51,7 +51,7 @@ async function menu(rl:Interface,listaDeTareas:Tarea[]): Promise<void>
                 console.log("2- Por nivel \n");
                 console.log("3- Por fecha creacion \n")
                 const  criterio=await pedir(rl,">\n",(e)=> validarNumero(e,1,3));
-                ordenarTareas(criterio,listaDeTareas);
+                return menu(rl, await imprimirTarea(rl, false, listaDeTareas, ordenarTareas(criterio, listaDeTareas)));
             break;
             case 0: 
                 return;

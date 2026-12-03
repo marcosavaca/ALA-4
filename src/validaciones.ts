@@ -1,4 +1,5 @@
 import  { Tarea } from "./tipos.ts";
+import { encadenar,sacarEspacios,sacarTildes,aMinusculas } from "./entrada.ts";
 
 
 // funcion pura
@@ -122,10 +123,11 @@ return listaDeTareas.filter(coincideTitulo(buscar));
 
     function coincideTitulo(buscar:string):(elemento:Tarea)=>boolean
     {
+    const normalizar = encadenar(sacarEspacios, aMinusculas, sacarTildes);
     return function (elemento:Tarea):boolean
     {
-        return elemento.titulo.toLocaleLowerCase().includes(buscar.toLocaleLowerCase());
-    }
+        return normalizar(elemento.titulo).includes(buscar); // Solo el elemento.titulo se normaliza ya que el termino a buscar ya viene normalizado
+    } // desde operaciones.ts linea 90.
     }
 
 export function filtrarPorEstado(condicion:string | null,listaDeTareas:Tarea[]):Tarea[]
@@ -152,7 +154,11 @@ return listaDeTareas.filter(coincideDescripcion(descripcion));
     {
     return function(elemento:Tarea):boolean
     {
-     return elemento.estado.toLowerCase().includes(descripcion.toLocaleLowerCase());
+        if (elemento.descripcion === null)
+        {
+            return false;
+        }
+     return elemento.descripcion.toLowerCase().includes(descripcion.toLocaleLowerCase());
     }
     }
 
