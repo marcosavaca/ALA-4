@@ -42,7 +42,7 @@ export class Tarea
     //funciion no pura:
     mostrarDetalle():string
     {
-        return `Titulo: ${this.titulo}\nEstado: ${this.estado}\nDificultad: ${this.dificultad}\n`
+        return `Titulo: ${this.titulo}\nEstado: ${this.estado}\nDificultad: ${diccionario[this.dificultad]}\n`
         + esVacio(this.descripcion, "Descripcion")
         + esVacio(this.fechaCreacion, "Fecha de creacion")
         + esVacio(this.ultimaEdicion, "Ultima edicion")
@@ -50,3 +50,12 @@ export class Tarea
 
     }
 }
+
+type Diccionario={
+ [nivel:number]:string;
+}
+const diccionario:Diccionario={
+    1:"🌕🌑🌑",
+    2:"🌕🌕🌑",
+    3:"🌕🌕🌕"
+};
