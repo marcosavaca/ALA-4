@@ -24,7 +24,7 @@ export async function imprimirTarea(rl:Interface,tituloBuscar:boolean,listaDeTar
          console.log("Estas son todas tus tareas!: \n");
         }
         // llamada a nueva funcion evitando el for.
-        console.log(tareasFiltradas.map(imprimirSoloTitulos)); 
+        console.log(tareasFiltradas.map(imprimirSoloTitulos).join("\n")); 
 
 
         console.log("¿Deseas ver los detalles de alguna? \n");
@@ -46,7 +46,7 @@ export async function imprimirTarea(rl:Interface,tituloBuscar:boolean,listaDeTar
                 return listaDeTareas;
         }
             
-            listaDeTareas[indiceEditar].mostrarDetalle();  //Ahora a cada instancia de la tarea tiene su propio comportamiento de mostrar sus atributos
+            console.log(listaDeTareas[indiceEditar].mostrarDetalle());  //Ahora a cada instancia de la tarea tiene su propio comportamiento de mostrar sus atributos
             console.log("Si deseas editarla presione E o 0 para volver. \n");
             const entrada2 =await pedir(rl, ">  \n",(e)=>validarDato(e,["E","0"],true));
             if(entrada2==="0")

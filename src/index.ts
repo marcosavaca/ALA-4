@@ -23,7 +23,7 @@ async function menu(rl:Interface,listaDeTareas:Tarea[]): Promise<void>
         console.log("[7] Consultar \n");
         console.log("[0] Salir\n");
         // pedir es funcion de orden superior aunque se llame a la funcion con los parametros ya que se hace un puente (e)=>.
-        const opcion= await pedir(rl,">\n",(e)=>validarNumero(e,0,6));
+        const opcion= await pedir(rl,">\n",(e)=>validarNumero(e,0,7));
         switch (opcion) 
         {
             case 1: 

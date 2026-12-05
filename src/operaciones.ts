@@ -159,7 +159,7 @@ export async function eliminarTarea(rl: Interface, listaDeTareas: Tarea[]): Prom
         return listaDeTareas;
     }
 
-    console.log(tareasFiltradas.map(imprimirSoloTitulos));
+    console.log(tareasFiltradas.map(imprimirSoloTitulos).join("\n"));
     const indice = await pedir(rl, "Numero de la tarea a eliminar o 0 para volver \n", (e) => validarNumero(e, 0, tareasFiltradas.length));
 
     if (indice === 0)
@@ -196,14 +196,14 @@ export async function obtenerEstadisticas(criterio:number,rl:Interface, listaDeT
     case 2:
     const estadoABuscar=await pedir(rl,"Ingrese el estado: (P)endiente,(E)n curso,(C)ancelada,(T)erminada \n",(e)=>validarDato(e,["P","E","C","T"],true));
      const  cantidadEstado=listaDeTareas.reduce(porcentajeEstado(estadoABuscar),0);
-     const resultado=cantidadEstado/cantidadTareas;
-     console.log(`El porcentaje de tareas con estado: ${estadoABuscar} es: ${resultado} \n`);
+     const resultado=(cantidadEstado/cantidadTareas)*100;
+     console.log(`El porcentaje de tareas con estado: ${estadoABuscar}% es: ${resultado} \n`);
     break;
     case 3:
      const dificultadABuscar=await pedir(rl,"Ingrese la dificultad: (1) Facil,(2) Mediana,(3) Dificil\n",(e)=>validarNumero(e,1,3));
      const  cantidadDificultad=listaDeTareas.reduce(porcentajeDificultad(dificultadABuscar),0);
-     const resultadoDificultad=cantidadDificultad/cantidadTareas;
-     console.log(`El porcentaje de tareas con estado: ${dificultadABuscar} es: ${resultadoDificultad} \n`);
+     const resultadoDificultad=(cantidadDificultad/cantidadTareas)*100;
+     console.log(`El porcentaje de tareas con dificultad: ${dificultadABuscar}% es: ${resultadoDificultad} \n`);
     break;
     default:
     break;
@@ -288,7 +288,7 @@ export function verTareasVencidas(listaDeTareas:Tarea[],hoy:Date):Tarea[]
 
 function ordenarPorCreacion(listaDeTareas:Tarea[]):Tarea[]
 {
-return listaDeTareas.sort(callback);
+return [...listaDeTareas].sort(callback); // copia no original
 }
 function callback(a:Tarea,b:Tarea):number
 {

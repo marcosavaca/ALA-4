@@ -15,10 +15,8 @@ export async function pedir<T>(rl: Interface, mensaje: string, validar: (entrada
         {
             return resultado.valor;
         }
-        else
-        {
-            console.log(resultado.error);
-        }
+         console.log(resultado.error);
+        
     }
     catch(error)
     {
