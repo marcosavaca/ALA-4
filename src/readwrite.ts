@@ -43,19 +43,18 @@ function parsearTarea(item: any, idNuevo: string): Tarea | null
     );
 }
 //funcion no pura:
-export async function escribirArchivo(listaActualizada: Tarea[]): Promise<{ mensaje: string | null }>
+export async function escribirArchivo(listaActualizada: Tarea[], mensajeExito:string)
 {
     let mensaje: string | null = null;
     const contenido = JSON.stringify(listaActualizada, null, 2);
     try 
     {
      await fs.writeFile('./archivos/tasks.json', contenido,"utf-8");
-                        
+     console.log(mensajeExito)
     } catch (error) 
     {
-    mensaje=(`error : ${error} `);
+       console.log(`No se pudo guardar el archivo: ${error}\n`);
     }   
-    return {mensaje};
 }
 //funcion pura: si la tarea del archivo ya tiene id se mantiene, si no se usa el id nuevo.
 function elegirId(idDelArchivo: unknown, idNuevo: string): string

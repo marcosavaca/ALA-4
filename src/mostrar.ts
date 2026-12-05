@@ -2,7 +2,7 @@ import { pedir,validarDato, validarFecha, validarNumero } from "./entrada.ts";
 import { Tarea } from "./tipos.ts";
 import {resolverEdicion,resolverEdicionFecha, mantenerActualizarString,mantenerActualizarEntero,control} from "./validaciones.ts"
 import { Interface } from "node:readline/promises";
-import { aplicarEdicion, verPrioridadAlta,verRelacionadas,verTareasVencidas} from "./operaciones.ts";
+import { aplicarEdicion} from "./operaciones.ts";
 import { escribirArchivo } from "./readwrite.ts";
 
 //funcion no pura:
@@ -71,15 +71,8 @@ export async function imprimirTarea(rl:Interface,tituloBuscar:boolean,listaDeTar
             //Escribimos nuevamente:
             const listaActualizada = listaDeTareas.map((tarea, i) => i === indiceEditar ? tareaEditada : tarea);
             // escribir archivo:
-            const {mensaje}=await escribirArchivo(listaActualizada);
-            if(mensaje===null)
-            {
-            console.log("¡Datos guardados!\n");
-            }
-            else
-            {
-                console.log(`${mensaje} \n`);
-            }
+            const mensaje="¡Datos guardados!\n";
+            await escribirArchivo(listaActualizada,mensaje);
             return listaActualizada;
     }
 
@@ -87,27 +80,4 @@ export async function imprimirTarea(rl:Interface,tituloBuscar:boolean,listaDeTar
 export function imprimirSoloTitulos(elemento:Tarea,indice:number): string
 {
      return `${indice + 1}. ${elemento.titulo}`;
-}
-
-export async function menuConsultas(rl: Interface, listaDeTareas: Tarea[]): Promise<Tarea[]> {
-  if (control(listaDeTareas)) {
-    console.log("Todavia no hay tareas cargadas.\n");
-    return listaDeTareas;
-  }
-
-  console.log("Que desea hacer:\n1: Listar tareas prioridad alta\n2: Tareas relacionadas segun su titulo\n3: Listar tareas vencidas\n");
-  const consulta = await pedir(rl, ">\n", (e) => validarNumero(e, 1, 3));
-  const ahora = new Date();
-  const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
-
-  switch (consulta) {
-    case 1:
-      return verPrioridadAlta(listaDeTareas, hoy);
-    case 2:
-      return await verRelacionadas(rl, listaDeTareas);
-    case 3:
-      return verTareasVencidas(listaDeTareas, hoy);
-    default:
-      return listaDeTareas;
-  }
 }

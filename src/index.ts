@@ -4,7 +4,7 @@ import { Tarea } from "./tipos.ts";
 import { cargarTareas,escribirArchivo } from "./readwrite.ts";
 import { createInterface,Interface } from "node:readline/promises";
 import {imprimirTarea} from "./mostrar.ts";
-import { menuConsultas } from "./mostrar.ts";
+import { menuConsultas } from "./consultas.ts";
 
 
 
@@ -36,15 +36,9 @@ async function menu(rl:Interface,listaDeTareas:Tarea[]): Promise<void>
                 // Aca se cumple la inmutabilidad ya que es una copia listaNueva y no es la original.
                 const listaNueva = [...listaDeTareas, await agregarTarea(rl)]; 
                 // escribir archivo:
-                const {mensaje}= await escribirArchivo(listaNueva);
-                if(mensaje===null)
-                {
-                console.log("¡Datos guardados!\n");
-                }
-                else
-                {
-                    console.log(`${mensaje} \n`);
-                }
+                const mensaje="Se ha guardado una nueva tarea\n";
+                await escribirArchivo(listaNueva,mensaje);
+           
                 //recursividad, no es funcion de orden superior.
                 return menu(rl,listaNueva);
             case 4:

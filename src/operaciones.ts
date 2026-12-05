@@ -50,15 +50,15 @@ export async function verTareas(rl:Interface,listaDeTareas: Tarea[]): Promise<Ta
             switch(opcion)
             {
                 case 1:
-                    return await imprimirTarea(rl,false,listaDeTareas,filtrarPorEstado(null,listaDeTareas));
+                    return await imprimirTarea(rl,false,listaDeTareas,ordenarPorCreacion(filtrarPorEstado(null,listaDeTareas)));
                 case 2:
-                    return await imprimirTarea(rl,false,listaDeTareas,filtrarPorEstado("P",listaDeTareas));
+                    return await imprimirTarea(rl,false,listaDeTareas,ordenarPorCreacion(filtrarPorEstado("P",listaDeTareas)));
                 case 3:
-                    return await imprimirTarea(rl,false,listaDeTareas,filtrarPorEstado("E",listaDeTareas));
+                    return await imprimirTarea(rl,false,listaDeTareas,ordenarPorCreacion(filtrarPorEstado("E",listaDeTareas)));
                 case 4:
-                    return await imprimirTarea(rl,false,listaDeTareas,filtrarPorEstado("T",listaDeTareas));
+                    return await imprimirTarea(rl,false,listaDeTareas,ordenarPorCreacion(filtrarPorEstado("T",listaDeTareas)));
                 case 5:
-                    return await imprimirTarea(rl,false,listaDeTareas,filtrarPorEstado("C",listaDeTareas));
+                    return await imprimirTarea(rl,false,listaDeTareas,ordenarPorCreacion(filtrarPorEstado("C",listaDeTareas)));
                 default:
                     console.log("Ingrese una opcion valida \n");
                     return listaDeTareas;
@@ -179,15 +179,9 @@ export async function eliminarTarea(rl: Interface, listaDeTareas: Tarea[]): Prom
     const listaNueva = eliminarPorId(tareaAEliminar.id, listaDeTareas);
 
     // Escribimos el archivo con la nueva lista:
-    const { mensaje } = await escribirArchivo(listaNueva);
-    if (mensaje === null)
-    {
-        console.log("¡Tarea eliminada!\n");
-    }
-    else
-    {
-        console.log(`${mensaje} \n`);
-    }
+    const mensaje="Se ha eliminado la tarea \n";
+     await escribirArchivo(listaNueva,mensaje);
+    
     return listaNueva;
 }
 
@@ -290,4 +284,13 @@ export function verTareasVencidas(listaDeTareas:Tarea[],hoy:Date):Tarea[]
     }
     console.log(listaTareasVencidas.map(imprimirSoloTitulos).join("\n"));
     return listaDeTareas;
+}
+
+function ordenarPorCreacion(listaDeTareas:Tarea[]):Tarea[]
+{
+return listaDeTareas.sort(callback);
+}
+function callback(a:Tarea,b:Tarea):number
+{
+return (a.fechaCreacion?.getTime() ?? 0) - (b.fechaCreacion?.getTime() ?? 0);
 }

@@ -1,5 +1,31 @@
 import { Tarea } from "./tipos.ts";
-import { encadenar, sacarEspacios, aMinusculas, sacarTildes,pedir,validarDato } from "./entrada.ts";
+import { encadenar, sacarEspacios, aMinusculas, sacarTildes,pedir,validarNumero } from "./entrada.ts";
+import  {verPrioridadAlta,verRelacionadas,verTareasVencidas} from "./operaciones.ts";
+import {control} from "./validaciones.ts"
+import { Interface } from "node:readline/promises";
+
+export async function menuConsultas(rl: Interface, listaDeTareas: Tarea[]): Promise<Tarea[]> {
+  if (control(listaDeTareas)) {
+    console.log("Todavia no hay tareas cargadas.\n");
+    return listaDeTareas;
+  }
+
+  console.log("Que desea hacer:\n1: Listar tareas prioridad alta\n2: Tareas relacionadas segun su titulo\n3: Listar tareas vencidas\n");
+  const consulta = await pedir(rl, ">\n", (e) => validarNumero(e, 1, 3));
+  const ahora = new Date();
+  const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+
+  switch (consulta) {
+    case 1:
+      return verPrioridadAlta(listaDeTareas, hoy);
+    case 2:
+      return await verRelacionadas(rl, listaDeTareas);
+    case 3:
+      return verTareasVencidas(listaDeTareas, hoy);
+    default:
+      return listaDeTareas;
+  }
+}
 
 //Prioridad alta:
 export function listarPrioridadAlta(listaDeTareas: Tarea[],hoy:Date): Tarea[]
