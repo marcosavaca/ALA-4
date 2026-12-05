@@ -1,9 +1,10 @@
-import{pedir,validarDato,validarFecha,validarNumero} from "./entrada.ts"
-import {verTareas, agregarTarea, buscarTareas,ordenarTareas,eliminarTarea,obtenerEstadisticas, verRelacionadas,verPrioridadAlta, verTareasVencidas } from "./operaciones.ts";
+import{pedir,validarNumero} from "./entrada.ts"
+import {verTareas, agregarTarea, buscarTareas,ordenarTareas,eliminarTarea,obtenerEstadisticas} from "./operaciones.ts";
 import { Tarea } from "./tipos.ts";
 import { cargarTareas,escribirArchivo } from "./readwrite.ts";
 import { createInterface,Interface } from "node:readline/promises";
 import {imprimirTarea} from "./mostrar.ts";
+import { menuConsultas } from "./mostrar.ts";
 
 
 
@@ -19,6 +20,7 @@ async function menu(rl:Interface,listaDeTareas:Tarea[]): Promise<void>
         console.log("[4] Ordenar tareas por dificultad \n");
         console.log("[5] Eliminar una tarea(permanentemente)\n");
         console.log("[6] Obtener estadisticas de las tareas\n");
+        console.log("[7] Consultar \n");
         console.log("[0] Salir\n");
         // pedir es funcion de orden superior aunque se llame a la funcion con los parametros ya que se hace un puente (e)=>.
         const opcion= await pedir(rl,">\n",(e)=>validarNumero(e,0,6));
@@ -53,24 +55,9 @@ async function menu(rl:Interface,listaDeTareas:Tarea[]): Promise<void>
                 const criterio=await pedir(rl,"(1):Total de tareas,(2):Porcentaje segun estado,(3):Porcentaje segun dificultad \n",(e)=>validarNumero(e,1,3));
                 return menu(rl,await obtenerEstadisticas(criterio,rl, listaDeTareas))
             case 7:
-                console.log("Que desea hacer: \n");
-                console.log("1: Listar tareas prioridad alta(pendientes/En curso) y con cercania a fecha vencimiento \n");
-                console.log("2: Tareas relacionadas segun su titulo descripcion \n");
-                console.log("3: Listar tareas vencidas \n");
-                const consulta=await pedir(rl,"\n",(e)=>validarNumero(e,1,3));
-                switch(Number(consulta))
-                {
-                case 1:
-                return menu(rl, verPrioridadAlta(listaDeTareas,new Date()));
-                case 2:
-                return menu(rl, await verRelacionadas(rl,listaDeTareas));
-                case 3:
-                return menu(rl,verTareasVencidas(listaDeTareas,new Date()));
-                }
-
+              return menu(rl, await menuConsultas(rl, listaDeTareas));
             case 0: 
                 return;
-             break;
             default: 
             console.log("Ingrese una opcion valida");
             return menu(rl, listaDeTareas);

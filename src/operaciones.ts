@@ -255,25 +255,39 @@ function porcentajeDificultad(dificultad:number):(acumulador:number,elemento:Tar
 export function verPrioridadAlta(listaDeTareas:Tarea[],hoy:Date):Tarea[]
 {
     const listaTareasPrioridadAlta=listarPrioridadAlta(listaDeTareas,hoy);
+    if (control(listaTareasPrioridadAlta)){
+        console.log("No existen tareas de prioridad alta por ahora \n");
+        return listaDeTareas;
+    }
     console.log(listaTareasPrioridadAlta.map(imprimirSoloTitulos).join("\n"));
     return listaDeTareas;
 }
 //funcion no pura: pide el titulo y muestra las tareas relacionadas.
 export async function verRelacionadas(rl: Interface, listaDeTareas: Tarea[]): Promise<Tarea[]>
 {
-    if (control(listaDeTareas))
-    {
-        return listaDeTareas;
-    }
     const titulo = await pedir(rl, "Ingrese el titulo de la tarea: \n", (e) => validarDato(e, null, true));
     const listaTareasRelacionadas =tareasRelacionadas(titulo, listaDeTareas)
-     console.log(listaTareasRelacionadas.map(imprimirSoloTitulos).join("\n")); // Imprime todas las tareas relacionadas.
+    
+    if (control(listaTareasRelacionadas))
+    {
+        console.log("No existen tareas relacionadas\n");
+          return listaDeTareas;
+       
+    }
+
+    console.log(listaTareasRelacionadas.map(imprimirSoloTitulos).join("\n")); // Imprime todas las tareas relacionadas.
     return listaDeTareas;
 }
 
 export function verTareasVencidas(listaDeTareas:Tarea[],hoy:Date):Tarea[]
 {
     const listaTareasVencidas=tareasVencidas(listaDeTareas,hoy);
+    if (control(listaTareasVencidas))
+    {
+        console.log("No existen tareas vencidas\n");
+          return listaDeTareas;
+       
+    }
     console.log(listaTareasVencidas.map(imprimirSoloTitulos).join("\n"));
     return listaDeTareas;
 }
