@@ -5,7 +5,7 @@ import {imprimirTarea,imprimirSoloTitulos} from "./mostrar.ts";
 import type { Interface } from "node:readline/promises";
 import { randomUUID } from "node:crypto";
 import { escribirArchivo } from "./readwrite.ts";
-import { tareasRelacionadas } from "./consultas.ts";
+import { listarPrioridadAlta, tareasRelacionadas, tareasVencidas } from "./consultas.ts";
 
 //funcion no pura
 export async function agregarTarea(rl:Interface):Promise<Tarea> 
@@ -252,6 +252,12 @@ function porcentajeDificultad(dificultad:number):(acumulador:number,elemento:Tar
 
 }
 
+export function verPrioridadAlta(listaDeTareas:Tarea[],hoy:Date):Tarea[]
+{
+    const listaTareasPrioridadAlta=listarPrioridadAlta(listaDeTareas,hoy);
+    console.log(listaTareasPrioridadAlta.map(imprimirSoloTitulos).join("\n"));
+    return listaDeTareas;
+}
 //funcion no pura: pide el titulo y muestra las tareas relacionadas.
 export async function verRelacionadas(rl: Interface, listaDeTareas: Tarea[]): Promise<Tarea[]>
 {
@@ -261,6 +267,13 @@ export async function verRelacionadas(rl: Interface, listaDeTareas: Tarea[]): Pr
     }
     const titulo = await pedir(rl, "Ingrese el titulo de la tarea: \n", (e) => validarDato(e, null, true));
     const listaTareasRelacionadas =tareasRelacionadas(titulo, listaDeTareas)
-    listaTareasRelacionadas.map(imprimirSoloTitulos); // Imprime todas las tareas relacionadas.
+     console.log(listaTareasRelacionadas.map(imprimirSoloTitulos).join("\n")); // Imprime todas las tareas relacionadas.
+    return listaDeTareas;
+}
+
+export function verTareasVencidas(listaDeTareas:Tarea[],hoy:Date):Tarea[]
+{
+    const listaTareasVencidas=tareasVencidas(listaDeTareas,hoy);
+    console.log(listaTareasVencidas.map(imprimirSoloTitulos).join("\n"));
     return listaDeTareas;
 }

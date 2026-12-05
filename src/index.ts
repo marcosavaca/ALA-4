@@ -1,12 +1,10 @@
 import{pedir,validarDato,validarFecha,validarNumero} from "./entrada.ts"
-import {verTareas, agregarTarea, buscarTareas,ordenarTareas,eliminarTarea,obtenerEstadisticas, verRelacionadas } from "./operaciones.ts";
+import {verTareas, agregarTarea, buscarTareas,ordenarTareas,eliminarTarea,obtenerEstadisticas, verRelacionadas,verPrioridadAlta, verTareasVencidas } from "./operaciones.ts";
 import { Tarea } from "./tipos.ts";
 import { cargarTareas,escribirArchivo } from "./readwrite.ts";
 import { createInterface,Interface } from "node:readline/promises";
 import {imprimirTarea} from "./mostrar.ts";
-import { filtrarPorDescripcion, filtrarPorTitulo } from "./validaciones.ts";
-import { listarPrioridadAlta, tareasRelacionadas, tareasVencidas } from "./consultas.ts";
-import { verify } from "node:crypto";
+
 
 
 
@@ -23,7 +21,7 @@ async function menu(rl:Interface,listaDeTareas:Tarea[]): Promise<void>
         console.log("[6] Obtener estadisticas de las tareas\n");
         console.log("[0] Salir\n");
         // pedir es funcion de orden superior aunque se llame a la funcion con los parametros ya que se hace un puente (e)=>.
-        const opcion= await pedir(rl,">\n",(e)=>validarNumero(e,0,4));
+        const opcion= await pedir(rl,">\n",(e)=>validarNumero(e,0,6));
         switch (opcion) 
         {
             case 1: 
@@ -52,22 +50,22 @@ async function menu(rl:Interface,listaDeTareas:Tarea[]): Promise<void>
             case 5:
                 return menu(rl,await eliminarTarea(rl, listaDeTareas))
             case 6:
-                const criterio=pedir(rl,"(1):Total de tareas,(2):Porcentaje segun estado,(3):Porcentaje segun dificultad \n",(e)=>validarNumero(e,1,3));
-                return menu(rl,await obtenerEstadisticas(Number(criterio),rl, listaDeTareas))
+                const criterio=await pedir(rl,"(1):Total de tareas,(2):Porcentaje segun estado,(3):Porcentaje segun dificultad \n",(e)=>validarNumero(e,1,3));
+                return menu(rl,await obtenerEstadisticas(criterio,rl, listaDeTareas))
             case 7:
                 console.log("Que desea hacer: \n");
                 console.log("1: Listar tareas prioridad alta(pendientes/En curso) y con cercania a fecha vencimiento \n");
                 console.log("2: Tareas relacionadas segun su titulo descripcion \n");
                 console.log("3: Listar tareas vencidas \n");
-                const consulta=pedir(rl,"\n",(e)=>validarNumero(e,1,3));
+                const consulta=await pedir(rl,"\n",(e)=>validarNumero(e,1,3));
                 switch(Number(consulta))
                 {
                 case 1:
-                return menu(rl,listarPrioridadAlta(listaDeTareas));
+                return menu(rl, verPrioridadAlta(listaDeTareas,new Date()));
                 case 2:
                 return menu(rl, await verRelacionadas(rl,listaDeTareas));
                 case 3:
-                return menu(rl,tareasVencidas(listaDeTareas));
+                return menu(rl,verTareasVencidas(listaDeTareas,new Date()));
                 }
 
             case 0: 

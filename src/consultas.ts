@@ -2,26 +2,30 @@ import { Tarea } from "./tipos.ts";
 import { encadenar, sacarEspacios, aMinusculas, sacarTildes,pedir,validarDato } from "./entrada.ts";
 
 //Prioridad alta:
-export function listarPrioridadAlta(listaDeTareas: Tarea[]): Tarea[]
+export function listarPrioridadAlta(listaDeTareas: Tarea[],hoy:Date): Tarea[]
 {
-    return listaDeTareas.filter(tienePrioridad); // va por cada tarea y la funcion callback tienePrioridad devuelve true o false
+    return listaDeTareas.filter(armadora(hoy)); // va por cada tarea y la funcion callback tienePrioridad devuelve true o false
 }// guardando solo las tareas con prioridad alta para poder imprimir.
 
-    function tienePrioridad(tarea: Tarea): boolean
+//funcion pura:
+function armadora(hoy:Date):(tarea:Tarea)=>boolean // Funcion armadora ya que se requiere  para que se pase hoy para que no sea impura.
+{                  
+    //funcion pura  callback                                     Por que la funcion que tenga el new Date() es impura, dejando estas puras.
+    return function(tarea: Tarea): boolean
     {
-        return calcularPrioridad(tarea) === "alta";
-    };
+        return calcularPrioridad(tarea,hoy) === "alta"; 
+    }
     
-
+}
 // funcion pura: De cada tarea se calcula sus dias hasta su vencimiento si son menores que 4 la prioridad es alta, cualquier otra es baja, ya que solo
 // importan las de prioridad alta que son las unicas que se van a listar.
-export function calcularPrioridad(tarea: Tarea): string
+export function calcularPrioridad(tarea: Tarea,hoy:Date): string
 {
     if (!estaActiva(tarea))
     {
         return "baja";
     }
-    const dias = diasHastaVencer(tarea.fechaVencimiento, new Date());
+    const dias = diasHastaVencer(tarea.fechaVencimiento, hoy);
     if (dias !== null && dias <4)
     {
         return "alta";
@@ -99,13 +103,17 @@ function coincideConAlgunaPalabra(palabrasTarea: string[]): (palabra: string) =>
 }
 
 // Vencidas, que no esten ni terminadas ni canceladas y tengan fecha vencimiento que ya paso.
-export function tareasVencidas(listaDeTareas: Tarea[]): Tarea[]
+export function tareasVencidas(listaDeTareas: Tarea[],hoy:Date): Tarea[]
 {
-    return listaDeTareas.filter(callback);
+    return listaDeTareas.filter(armadora2(hoy)); // Se tiene armadora2 para que se pase hoy y no sean inpuras al tener new Date()
 }
-function callback(tarea: Tarea): boolean
+function armadora2(hoy:Date):(tarea:Tarea)=>boolean
 {
-    const dias = diasHastaVencer(tarea.fechaVencimiento, new Date());
-    // Si dias es menor que 0 y no esta ni terminada ni cancelada.
-    return estaActiva(tarea) && dias !== null && dias < 0;
+    // funcion pura callback:
+    return function (tarea: Tarea): boolean
+    {
+        const dias = diasHastaVencer(tarea.fechaVencimiento,hoy );
+        // Si dias es menor que 0 y no esta ni terminada ni cancelada.
+        return estaActiva(tarea) && dias !== null && dias < 0;
+    }
 }
