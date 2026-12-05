@@ -2,6 +2,7 @@ import {esVacio} from "./validaciones.ts";
 
 export class Tarea
 {
+     readonly id: string;
     readonly titulo: string;
     readonly descripcion: string | null;
     readonly estado: string;
@@ -10,8 +11,9 @@ export class Tarea
     readonly fechaVencimiento: Date | null;
     readonly dificultad: number;
     // funcion pura:
-    constructor(titulo: string, descripcion: string | null, estado: string, fechaCreacion: Date | null, ultimaEdicion: Date | null, fechaVencimiento: Date | null, dificultad: number)
+    constructor(id:string,titulo: string, descripcion: string | null, estado: string, fechaCreacion: Date | null, ultimaEdicion: Date | null, fechaVencimiento: Date | null, dificultad: number)
     {
+        this.id=id;
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.estado = estado;
@@ -26,6 +28,7 @@ export class Tarea
     editar(nuevoTitulo: string,nuevaDescripcion: string | null, nuevoEstado: string,fechaCreacion: Date | null,nuevafechaEdicion: Date | null,  nuevaFechaVencimiento: Date | null, nuevaDificultad: number ): Tarea 
     {
             return new Tarea(
+                this.id,
                 nuevoTitulo,
                 nuevaDescripcion,
                 nuevoEstado,

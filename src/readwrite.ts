@@ -1,5 +1,6 @@
 import fs from 'fs/promises';
 import { Tarea } from "./tipos.ts";
+import { randomUUID } from "node:crypto";
 // funcion no pura:
 export async function cargarTareas():Promise<Tarea[]>
 {
@@ -10,7 +11,7 @@ export async function cargarTareas():Promise<Tarea[]>
         const tareasplanas=JSON.parse(contenido);
 
     
-       return tareasplanas.map(parsearTarea).filter((tarea: Tarea | null): tarea is Tarea => tarea !== null);
+       return tareasplanas.map((item: any) => parsearTarea(item, randomUUID())).filter((tarea: Tarea | null): tarea is Tarea => tarea !== null);
      
 
     } 
@@ -22,15 +23,16 @@ export async function cargarTareas():Promise<Tarea[]>
 }
 
 //funcion pura:
-function parsearTarea(item: any): Tarea | null
+function parsearTarea(item: any, idNuevo: string): Tarea | null
 {
     // si los campos obligatorios no existen retornamos null, no existe la tarea.
-    if (typeof item.titulo !== "string" || item.titulo.trim() === "" || typeof item.dificultad !== "number")
+    if (typeof item.titulo !== "string" || item.titulo.trim() === "" || typeof item.dificultad !== "number" )
     {
         return null;
     }
     return new Tarea(
         // Comprobamos que los datos opcionales y que tambien se pueden dejar por defecto, esten correctos:
+         elegirId(item.id, idNuevo),
         item.titulo,
         typeof item.descripcion === "string" ? item.descripcion : null,
         typeof item.estado === "string" ? item.estado : null,
@@ -54,4 +56,16 @@ export async function escribirArchivo(listaActualizada: Tarea[]): Promise<{ mens
     mensaje=(`error : ${error} `);
     }   
     return {mensaje};
+}
+//funcion pura: si la tarea del archivo ya tiene id se mantiene, si no se usa el id nuevo.
+function elegirId(idDelArchivo: unknown, idNuevo: string): string
+{
+    if (typeof idDelArchivo === "string" && idDelArchivo.trim() !== "")
+    {
+        return idDelArchivo;
+    }
+    else
+    {
+        return idNuevo;
+    }
 }

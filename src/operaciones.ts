@@ -1,8 +1,11 @@
 import { pedir,validarDato, validarFecha, validarNumero,encadenar,sacarEspacios,sacarTildes,aMinusculas } from "./entrada.ts";
 import { Tarea } from "./tipos.ts";
-import {control,resolverEdicionFecha,creacionFecha,filtrarPorDescripcion,filtrarPorDificultad,filtrarPorTitulo,filtrarPorEstado} from "./validaciones.ts"
-import {imprimirTarea} from "./mostrar.ts";
+import {control,resolverEdicionFecha,creacionFecha,filtrarPorDescripcion,filtrarPorDificultad,filtrarPorTitulo,filtrarPorEstado,eliminarPorId} from "./validaciones.ts"
+import {imprimirTarea,imprimirSoloTitulos} from "./mostrar.ts";
 import type { Interface } from "node:readline/promises";
+import { randomUUID } from "node:crypto";
+import { escribirArchivo } from "./readwrite.ts";
+import { tareasRelacionadas } from "./consultas.ts";
 
 //funcion no pura
 export async function agregarTarea(rl:Interface):Promise<Tarea> 
@@ -19,7 +22,7 @@ export async function agregarTarea(rl:Interface):Promise<Tarea>
          const ultimaEdicionus = await pedir(rl,"7.¿Desea agregar fecha de edicion? [S]í / [N]o:\n",(e)=>validarDato(e, ["S", "N"],false));
          const{ fechaCreacion, ultimaEdicion }=creacionFecha(fechaCreacionus,ultimaEdicionus,new Date()); 
         //converitmos en number dificultadus ya que validarDato devuelve solo string aunque vuelve como numero es string
-        return crearTarea(titulous,descripcionus,estadous,fechaCreacion,ultimaEdicion,vencimiento,Number(dificultadus))
+        return crearTarea(randomUUID(),titulous,descripcionus,estadous,fechaCreacion,ultimaEdicion,vencimiento,Number(dificultadus));
    
     }
 
@@ -48,23 +51,17 @@ export async function verTareas(rl:Interface,listaDeTareas: Tarea[]): Promise<Ta
             {
                 case 1:
                     return await imprimirTarea(rl,false,listaDeTareas,filtrarPorEstado(null,listaDeTareas));
-                    break;
                 case 2:
                     return await imprimirTarea(rl,false,listaDeTareas,filtrarPorEstado("P",listaDeTareas));
-                    break;
                 case 3:
                     return await imprimirTarea(rl,false,listaDeTareas,filtrarPorEstado("E",listaDeTareas));
-                    break;
                 case 4:
                     return await imprimirTarea(rl,false,listaDeTareas,filtrarPorEstado("T",listaDeTareas));
-                    break;
                 case 5:
                     return await imprimirTarea(rl,false,listaDeTareas,filtrarPorEstado("C",listaDeTareas));
-                    break;
                 default:
                     console.log("Ingrese una opcion valida \n");
                     return listaDeTareas;
-                    break;
             }
        
     }
@@ -83,24 +80,20 @@ export async function buscarTareas(rl:Interface, listaDeTareas:Tarea[]): Promise
         switch(opcion)
         {
          case 1:
-            const titulo= await pedir(rl,"Ingrese el titulo de la tarea a buscar \n",(e)=>validarDato(e,null,false));
+            const titulo= await pedir(rl,"Ingrese el titulo de la tarea a buscar \n",(e)=>validarDato(e,null,true));
             
             // Composicion de funciones, ya que encadenar es de orden superior y reciba mas de 2 funciones como parametros y crea una nueva funcion:
              const normalizar = encadenar(sacarEspacios, aMinusculas, sacarTildes);
               return await imprimirTarea(rl,true,listaDeTareas,filtrarPorTitulo(normalizar(titulo),listaDeTareas));     
-            break;
         case 2:
             const descripcion= await pedir(rl,"Ingrese la descripcion de la tarea a buscar \n",(e)=>validarDato(e,null,false));
             return await imprimirTarea(rl,true,listaDeTareas,filtrarPorDescripcion(descripcion,listaDeTareas));  
-            break;
         case 3:
         const dificultad=await pedir(rl,"1 al 3 \n",(e)=>validarNumero(e,1,3));
         return await imprimirTarea(rl,true,listaDeTareas,filtrarPorDificultad(dificultad,listaDeTareas)); 
-            break;
         
         default:
         return listaDeTareas;
-        break;
         }
         
     }
@@ -119,9 +112,10 @@ export function aplicarEdicion(tareaActual: Tarea, titulo: string, descripcion: 
     );
 }
 
-function crearTarea(titulous: string, descripcionus: string | null, estadous: string | null, fechaCreacion: Date | null, ultimaEdicion: Date| null,vencimiento: string,dificultadus: number)
+function crearTarea(id: string,titulous: string, descripcionus: string | null, estadous: string | null, fechaCreacion: Date | null, ultimaEdicion: Date| null,vencimiento: string,dificultadus: number)
 :Tarea{
     return new Tarea(
+            id,
             titulous,
             descripcionus,
             estadous ||"P",
@@ -133,60 +127,140 @@ function crearTarea(titulous: string, descripcionus: string | null, estadous: st
 
 }
 // funcion pura, se utiliza para case 4 de index.ts
-export function ordenarTareas(criterio: number, listaDeTareas: Tarea[]): Tarea[]
+export function ordenarTareas(listaDeTareas: Tarea[]): Tarea[]
 {
-    // Primero se invoca a comparadorPor con el criterio
-    // Segundo comparadoPor devulve el callback.
-    // Luego se sigue invocando al callback hasta que se acabe la comparacion en todos los elementos del array.
-    //funcion de orden superior porque sort tiene un callback que es devuelto por compararPor.
-    return [...listaDeTareas].sort(comparadorPor(criterio));
+
+    //Se sigue invocando al callback hasta que se acabe la comparacion en todos los elementos del array.
+    //funcion de orden superior porque sort tiene un callback.
+    return [...listaDeTareas].sort(ordenarPorDificutlad);
 }
-function compararFechas(a: Date | null, b: Date | null): number
+// funcion pura y  callback para ordenar:
+function ordenarPorDificutlad(a: Tarea, b: Tarea):number 
 {
-    if (a === null && b === null)
-    {
-        return 0;
-    }
-    if (a === null)
-    {
-        return 1;
-    }
-    if (b === null)
-    {
-        return -1;
-    }
-    return a.getTime() - b.getTime();
+  return a.dificultad - b.dificultad;
 }
 
-type Alfabetico={
-   [estado:string]:number;
-}
-const variableComparacion:Alfabetico={
-P:1,
-E:2,
-T:3,  // De esta forma si se compara una pendiente con una terminada entonces el elemento pendiente pasa a estar en los primeros puestos.
-C:4 // Ya que el .sort >0  entonces a mayor que b y pasa despues, <0 a menor que b y pasa antes, ===0 entonces son iguales se deja como esta.
-};
-//funcion que devuelve funciones, HOF:
-export function comparadorPor(criterio: number):(a:Tarea,b:Tarea)=>number
+
+//funcion no pura: pide la tarea a eliminar, escribe el nuevo archivo sin la tarea a eliminar y devulve la nueva lista al menu.
+export async function eliminarTarea(rl: Interface, listaDeTareas: Tarea[]): Promise<Tarea[]>
 {
-    if (criterio === 1)
+    if (control(listaDeTareas))
     {
-        return function(a: Tarea, b: Tarea):number {
-            return variableComparacion[a.estado]-variableComparacion[b.estado];
-        };
+        return listaDeTareas;
     }
-    else if (criterio === 2)
+    const titulo = await pedir(rl, "Ingrese el titulo de la tarea a eliminar: \n", (e) => validarDato(e, null, true));
+    
+    //Composicion de funciones:
+    const normalizar = encadenar(sacarEspacios, aMinusculas, sacarTildes);
+    const tareasFiltradas = filtrarPorTitulo(normalizar(titulo), listaDeTareas);
+    if (tareasFiltradas.length === 0)
     {
-        return function(a: Tarea, b: Tarea):number {
-            return a.dificultad - b.dificultad;
-        };
+        console.log("No hay tareas con ese titulo.\n");
+        return listaDeTareas;
+    }
+
+    console.log(tareasFiltradas.map(imprimirSoloTitulos));
+    const indice = await pedir(rl, "Numero de la tarea a eliminar o 0 para volver \n", (e) => validarNumero(e, 0, tareasFiltradas.length));
+
+    if (indice === 0)
+    {
+        return listaDeTareas;
+    }
+
+    const tareaAEliminar = tareasFiltradas[indice - 1];
+    console.log(tareaAEliminar.mostrarDetalle());
+
+    const decision = await pedir(rl, "De verdad queres eliminar esta tarea? (S)i / (N)o \n", (e) => validarDato(e, ["S", "N"], true));
+    if (decision === "N")
+    {
+        return listaDeTareas;
+    }
+    // Se retorna la listaNueva el cual tiene
+    const listaNueva = eliminarPorId(tareaAEliminar.id, listaDeTareas);
+
+    // Escribimos el archivo con la nueva lista:
+    const { mensaje } = await escribirArchivo(listaNueva);
+    if (mensaje === null)
+    {
+        console.log("¡Tarea eliminada!\n");
     }
     else
     {
-        return function(a: Tarea, b: Tarea):number {
-            return compararFechas(a.fechaCreacion, b.fechaCreacion);
-        };
+        console.log(`${mensaje} \n`);
     }
+    return listaNueva;
 }
 
+export async function obtenerEstadisticas(criterio:number,rl:Interface, listaDeTareas:Tarea[]):Promise<Tarea[]>
+{
+    const cantidadTareas=listaDeTareas.reduce(cantidadTotalTareas,0);
+    switch(criterio)
+    {
+    case 1:
+     console.log(`La cantidad total de tareas es ${cantidadTareas} \n`);
+    return listaDeTareas;
+    case 2:
+    const estadoABuscar=await pedir(rl,"Ingrese el estado: (P)endiente,(E)n curso,(C)ancelada,(T)erminada \n",(e)=>validarDato(e,["P","E","C","T"],true));
+     const  cantidadEstado=listaDeTareas.reduce(porcentajeEstado(estadoABuscar),0);
+     const resultado=cantidadEstado/cantidadTareas;
+     console.log(`El porcentaje de tareas con estado: ${estadoABuscar} es: ${resultado} \n`);
+    break;
+    case 3:
+     const dificultadABuscar=await pedir(rl,"Ingrese la dificultad: (1) Facil,(2) Mediana,(3) Dificil\n",(e)=>validarNumero(e,1,3));
+     const  cantidadDificultad=listaDeTareas.reduce(porcentajeDificultad(dificultadABuscar),0);
+     const resultadoDificultad=cantidadDificultad/cantidadTareas;
+     console.log(`El porcentaje de tareas con estado: ${dificultadABuscar} es: ${resultadoDificultad} \n`);
+    break;
+    default:
+    break;
+    }
+    return listaDeTareas;
+
+}
+function cantidadTotalTareas(acumulador:number,elemento:Tarea):number
+{
+ if(elemento.id)
+ {
+  acumulador++;
+ }
+ return acumulador;
+
+}
+
+function porcentajeEstado(estado:string):(acumulador:number,elemento:Tarea)=>number
+{
+ return function(acumulador:number,elemento:Tarea):number
+ {
+    if(elemento.estado.includes(estado)){
+     acumulador++;
+    }
+    return acumulador;
+ }
+
+}
+
+function porcentajeDificultad(dificultad:number):(acumulador:number,elemento:Tarea)=>number
+{
+ return function(acumulador:number,elemento:Tarea):number
+ {
+    if(elemento.dificultad===dificultad)
+    {
+     acumulador++;
+    }
+    return acumulador;
+ }
+
+}
+
+//funcion no pura: pide el titulo y muestra las tareas relacionadas.
+export async function verRelacionadas(rl: Interface, listaDeTareas: Tarea[]): Promise<Tarea[]>
+{
+    if (control(listaDeTareas))
+    {
+        return listaDeTareas;
+    }
+    const titulo = await pedir(rl, "Ingrese el titulo de la tarea: \n", (e) => validarDato(e, null, true));
+    const listaTareasRelacionadas =tareasRelacionadas(titulo, listaDeTareas)
+    listaTareasRelacionadas.map(imprimirSoloTitulos); // Imprime todas las tareas relacionadas.
+    return listaDeTareas;
+}

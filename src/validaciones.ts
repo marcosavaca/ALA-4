@@ -173,3 +173,18 @@ export function filtrarPorDificultad(dificultad:number,listaDeTareas:Tarea[]): T
      return elemento.dificultad===dificultad;
     }
     }
+
+
+// funcion pura
+export function eliminarPorId(id: string, listaDeTareas: Tarea[]): Tarea[]
+{
+    return listaDeTareas.filter(distintoId(id));
+}
+// funcion pura de orden superior que devulve uno por uno los elementos de la tarea que sean diferentes al id de la tarea a eliminar.
+function distintoId(id: string): (elemento: Tarea) => boolean
+{
+    return function (elemento: Tarea): boolean
+    {
+        return elemento.id !== id;
+    };
+}
