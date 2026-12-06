@@ -187,104 +187,87 @@ export async function eliminarTarea(rl: Interface, listaDeTareas: Tarea[]): Prom
 
 export async function obtenerEstadisticas(criterio:number,rl:Interface, listaDeTareas:Tarea[]):Promise<Tarea[]>
 {
-    const cantidadTareas=listaDeTareas.reduce(cantidadTotalTareas,0);
+    if (control(listaDeTareas))
+    {
+        console.log("Todavia no hay tareas cargadas.\n");
+        return listaDeTareas;
+    }
     switch(criterio)
     {
     case 1:
-     console.log(`La cantidad total de tareas es ${cantidadTareas} \n`);
+     console.log(`La cantidad total de tareas es ${listaDeTareas.length} \n`);
     return listaDeTareas;
     case 2:
-    const estadoABuscar=await pedir(rl,"Ingrese el estado: (P)endiente,(E)n curso,(C)ancelada,(T)erminada \n",(e)=>validarDato(e,["P","E","C","T"],true));
-     const  cantidadEstado=listaDeTareas.reduce(porcentajeEstado(estadoABuscar),0);
-     const resultado=(cantidadEstado/cantidadTareas)*100;
-     console.log(`El porcentaje de tareas con estado: ${estadoABuscar}% es: ${resultado} \n`);
-    break;
+     console.log(resumenPor(listaDeTareas, categoriasEstado,"estado"));
+    return listaDeTareas;
     case 3:
-     const dificultadABuscar=await pedir(rl,"Ingrese la dificultad: (1) Facil,(2) Mediana,(3) Dificil\n",(e)=>validarNumero(e,1,3));
-     const  cantidadDificultad=listaDeTareas.reduce(porcentajeDificultad(dificultadABuscar),0);
-     const resultadoDificultad=(cantidadDificultad/cantidadTareas)*100;
-     console.log(`El porcentaje de tareas con dificultad: ${dificultadABuscar}% es: ${resultadoDificultad} \n`);
-    break;
+     console.log(resumenPor(listaDeTareas, categoriasDificultad,"dificultad"));
+     return listaDeTareas;
     default:
-    break;
-    }
     return listaDeTareas;
-
-}
-function cantidadTotalTareas(acumulador:number,elemento:Tarea):number
-{
- if(elemento.id)
- {
-  acumulador++;
- }
- return acumulador;
-
-}
-
-function porcentajeEstado(estado:string):(acumulador:number,elemento:Tarea)=>number
-{
- return function(acumulador:number,elemento:Tarea):number
- {
-    if(elemento.estado.includes(estado)){
-     acumulador++;
     }
-    return acumulador;
- }
+   
 
 }
 
-function porcentajeDificultad(dificultad:number):(acumulador:number,elemento:Tarea)=>number
+// Cada categoria: el valor que se guarda en la tarea y el nombre que se muestra.
+// Estos readonly a diferencia del array de objetos impide que se puedan inmutar sus atributos ejemplo: categoriasEstado[0].valor=algo no se puede.
+type categoria = {  readonly valor: string | number;  readonly nombre: string };
+
+//Array de objetos entonces se puede haceR: categoriasEstado[0].nombre, categoriasDificultad.valor,etc.
+// Este readonly solom protege que no sea haga: categoriasEstado.push(),etc es decir el tamaño del array.
+ const categoriasEstado: readonly categoria[] = 
+[
+    { valor: "P", nombre: "Pendiente" },
+    { valor: "E", nombre: "En curso" },
+    { valor: "T", nombre: "Terminada" },
+    { valor: "C", nombre: "Cancelada" },
+];
+
+ const categoriasDificultad: readonly categoria[] = [
+    { valor: 1, nombre: "Facil" },
+    { valor: 2, nombre: "Media" },
+    { valor: 3, nombre: "Dificil" },
+];
+
+
+// funcion pura: una linea por categoria con su cantidad y porcentaje.
+// atributo es una funcion que dice que dato de la tarea se mira (estado o dificultad).
+export function resumenPor(listaDeTareas: Tarea[], categorias: readonly categoria[],atributo: "estado" | "dificultad"): string
 {
- return function(acumulador:number,elemento:Tarea):number
- {
-    if(elemento.dificultad===dificultad)
+    //retornamos el mensaje de lineaDeResumen.
+    return categorias.map(lineaDeResumen(listaDeTareas, atributo)).join("\n");
+}
+
+
+// funcion pura que devuelve una funcion: arma el mensaje segun categoria
+function lineaDeResumen(listaDeTareas: Tarea[],atributo: "estado" | "dificultad"): (categoria: categoria) => string
+{
+    // funcion callback de .map de resumenPor.
+    return function (categoria: categoria): string
     {
-     acumulador++;
-    }
-    return acumulador;
- }
-
+        // obtenemos la categoriaEstado o categoriaDificultad y empezcamos a contar cuantas tareas tienen la misma dificultad o estado.
+        const cantidad = listaDeTareas.reduce(contarSi(categoria.valor, atributo), 0);
+        const porcentaje = (cantidad / listaDeTareas.length) * 100;
+        return `${categoria.nombre}: ${cantidad} tareas (${porcentaje.toFixed(1)}%)`;
+    };
 }
 
-export function verPrioridadAlta(listaDeTareas:Tarea[],hoy:Date):Tarea[]
+// funcion pura que devuelve el reductor: suma 1 cada vez que la tarea tiene el valor buscado.
+function contarSi(valor: string | number,atributo: "estado" | "dificultad"): (acumulador: number, tarea: Tarea) => number
 {
-    const listaTareasPrioridadAlta=listarPrioridadAlta(listaDeTareas,hoy);
-    if (control(listaTareasPrioridadAlta)){
-        console.log("No existen tareas de prioridad alta por ahora \n");
-        return listaDeTareas;
-    }
-    console.log(listaTareasPrioridadAlta.map(imprimirSoloTitulos).join("\n"));
-    return listaDeTareas;
-}
-//funcion no pura: pide el titulo y muestra las tareas relacionadas.
-export async function verRelacionadas(rl: Interface, listaDeTareas: Tarea[]): Promise<Tarea[]>
-{
-    const titulo = await pedir(rl, "Ingrese el titulo de la tarea: \n", (e) => validarDato(e, null, true));
-    const listaTareasRelacionadas =tareasRelacionadas(titulo, listaDeTareas)
-    
-    if (control(listaTareasRelacionadas))
+    // funcion de callback del .reduce recordando que primero esta el acumualadro luego la tarea en ese instante hasta llegar al final del array.
+    return function (acumulador: number, tarea: Tarea): number
     {
-        console.log("No existen tareas relacionadas\n");
-          return listaDeTareas;
-       
-    }
-
-    console.log(listaTareasRelacionadas.map(imprimirSoloTitulos).join("\n")); // Imprime todas las tareas relacionadas.
-    return listaDeTareas;
+        // si la tarea en el atributo estado o dificultad tiene el mismo valor que el valor de la categoria ejemplo si es diicultad P,E,C,T.
+        if (tarea[atributo] === valor)
+        {
+            return acumulador + 1;
+        }
+        return acumulador;
+    };
 }
 
-export function verTareasVencidas(listaDeTareas:Tarea[],hoy:Date):Tarea[]
-{
-    const listaTareasVencidas=tareasVencidas(listaDeTareas,hoy);
-    if (control(listaTareasVencidas))
-    {
-        console.log("No existen tareas vencidas\n");
-          return listaDeTareas;
-       
-    }
-    console.log(listaTareasVencidas.map(imprimirSoloTitulos).join("\n"));
-    return listaDeTareas;
-}
 
 function ordenarPorCreacion(listaDeTareas:Tarea[]):Tarea[]
 {
