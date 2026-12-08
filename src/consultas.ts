@@ -1,6 +1,5 @@
 import { Tarea } from "./tipos.ts";
 import { encadenar, sacarEspacios, aMinusculas, sacarTildes,pedir,validarNumero } from "./entrada.ts";
-import  {verPrioridadAlta,verRelacionadas,verTareasVencidas} from "./operaciones.ts";
 import {control} from "./validaciones.ts"
 import { Interface } from "node:readline/promises";
 
@@ -17,11 +16,11 @@ export async function menuConsultas(rl: Interface, listaDeTareas: Tarea[]): Prom
 
   switch (consulta) {
     case 1:
-      return verPrioridadAlta(listaDeTareas, hoy);
+      return listarPrioridadAlta(listaDeTareas, hoy);
     case 2:
-      return await verRelacionadas(rl, listaDeTareas);
+      return tareasRelacionadas(await rl.question("Ingrese un título: "), listaDeTareas);
     case 3:
-      return verTareasVencidas(listaDeTareas, hoy);
+      return tareasVencidas(listaDeTareas, hoy);
     default:
       return listaDeTareas;
   }
@@ -64,7 +63,7 @@ export function calcularPrioridad(tarea: Tarea,hoy:Date): string
 // funcion pura: una tarea terminada o cancelada ya no necesita atencion.
 function estaActiva(tarea: Tarea): boolean
 {
-    return tarea.estado === "P" || tarea.estado === "E";
+    return tarea.estado.estaActiva();
 }
 
 // funcion pura: dias que faltan para el vencimiento (negativo si ya vencio), o null si no tiene fecha. Funcion que la usa para listar

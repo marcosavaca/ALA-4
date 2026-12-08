@@ -132,7 +132,8 @@ return listaDeTareas.filter(coincideTitulo(buscar));
 
 export function filtrarPorEstado(condicion:string | null,listaDeTareas:Tarea[]):Tarea[]
 {
-    if(condicion===null){
+    if(condicion===null)
+    {
         return listaDeTareas;
     }
 return listaDeTareas.filter(coincideEstado(condicion));
@@ -142,7 +143,7 @@ return listaDeTareas.filter(coincideEstado(condicion));
     {
     return function(elemento:Tarea):boolean
     {
-     return elemento.estado.toLowerCase().includes(condicion.toLocaleLowerCase());
+     return elemento.estado.codigo === condicion;
     }
     }
 

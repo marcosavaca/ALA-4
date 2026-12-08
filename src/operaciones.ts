@@ -5,7 +5,8 @@ import {imprimirTarea,imprimirSoloTitulos} from "./mostrar.ts";
 import type { Interface } from "node:readline/promises";
 import { randomUUID } from "node:crypto";
 import { escribirArchivo } from "./readwrite.ts";
-import { listarPrioridadAlta, tareasRelacionadas, tareasVencidas } from "./consultas.ts";
+import { Estado } from "./estado.ts";             // agregar arriba
+import { estadoDesde, estados } from "./estados.ts";
 
 //funcion no pura
 export async function agregarTarea(rl:Interface):Promise<Tarea> 
@@ -99,7 +100,7 @@ export async function buscarTareas(rl:Interface, listaDeTareas:Tarea[]): Promise
     }
 
 //funcion pura.
-export function aplicarEdicion(tareaActual: Tarea, titulo: string, descripcion: string | null, estado: string, dificultad: number, fechaVencimiento: Date | null , fechaEdicion: Date): Tarea
+export function aplicarEdicion(tareaActual: Tarea, titulo: string, descripcion: string | null, estado: Estado, dificultad: number, fechaVencimiento: Date | null , fechaEdicion: Date): Tarea
 {
     return tareaActual.editar(
         titulo,
@@ -118,7 +119,8 @@ function crearTarea(id: string,titulous: string, descripcionus: string | null, e
             id,
             titulous,
             descripcionus,
-            estadous ||"P",
+            // Se cambia a Estado.
+            estadoDesde(estadous),
             fechaCreacion,
             ultimaEdicion,
             resolverEdicionFecha(vencimiento,null),
@@ -212,19 +214,19 @@ export async function obtenerEstadisticas(criterio:number,rl:Interface, listaDeT
 
 // Cada categoria: el valor que se guarda en la tarea y el nombre que se muestra.
 // Estos readonly a diferencia del array de objetos impide que se puedan inmutar sus atributos ejemplo: categoriasEstado[0].valor=algo no se puede.
-type categoria = {  readonly valor: string | number;  readonly nombre: string };
+type categoria = {  readonly valor: string | number | Estado;  readonly nombre: string };
 
-//Array de objetos entonces se puede haceR: categoriasEstado[0].nombre, categoriasDificultad.valor,etc.
 // Este readonly solom protege que no sea haga: categoriasEstado.push(),etc es decir el tamaño del array.
- const categoriasEstado: readonly categoria[] = 
-[
-    { valor: "P", nombre: "Pendiente" },
-    { valor: "E", nombre: "En curso" },
-    { valor: "T", nombre: "Terminada" },
-    { valor: "C", nombre: "Cancelada" },
-];
+const categoriasEstado:  categoria[] = estados.map(
+// funcion de callback para el map:
+(function(estado:Estado):{valor:string,nombre:string}
+{
+return { valor: estado.codigo, nombre: estado.nombre };
+}
+));
 
- const categoriasDificultad: readonly categoria[] = [
+ const categoriasDificultad: categoria[] = 
+[
     { valor: 1, nombre: "Facil" },
     { valor: 2, nombre: "Media" },
     { valor: 3, nombre: "Dificil" },
@@ -254,7 +256,7 @@ function lineaDeResumen(listaDeTareas: Tarea[],atributo: "estado" | "dificultad"
 }
 
 // funcion pura que devuelve el reductor: suma 1 cada vez que la tarea tiene el valor buscado.
-function contarSi(valor: string | number,atributo: "estado" | "dificultad"): (acumulador: number, tarea: Tarea) => number
+function contarSi(valor: string | number| Estado,atributo: "estado" | "dificultad"): (acumulador: number, tarea: Tarea) => number
 {
     // funcion de callback del .reduce recordando que primero esta el acumualadro luego la tarea en ese instante hasta llegar al final del array.
     return function (acumulador: number, tarea: Tarea): number
@@ -273,7 +275,27 @@ function ordenarPorCreacion(listaDeTareas:Tarea[]):Tarea[]
 {
 return [...listaDeTareas].sort(callback); // copia no original
 }
-function callback(a:Tarea,b:Tarea):number
+function callback(a: Tarea, b: Tarea): number 
 {
-return (a.fechaCreacion?.getTime() ?? 0) - (b.fechaCreacion?.getTime() ?? 0);
+  let tiempoA: number;
+  if (a.fechaCreacion !== undefined && a.fechaCreacion !== null) 
+  {
+        tiempoA = a.fechaCreacion.getTime();
+  } 
+  else 
+  {
+        tiempoA = 0;
+  }
+
+  let tiempoB: number;
+  if (b.fechaCreacion !== undefined && b.fechaCreacion !== null)
+  {
+        tiempoB = b.fechaCreacion.getTime();
+  }
+  else 
+  {
+        tiempoB = 0;
+  }
+
+  return tiempoA - tiempoB;
 }

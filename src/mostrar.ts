@@ -4,6 +4,7 @@ import {resolverEdicion,resolverEdicionFecha, mantenerActualizarString,mantenerA
 import { Interface } from "node:readline/promises";
 import { aplicarEdicion} from "./operaciones.ts";
 import { escribirArchivo } from "./readwrite.ts";
+import { estadoDesde } from "./estados.ts";
 
 //funcion no pura:
 export async function imprimirTarea(rl:Interface,tituloBuscar:boolean,listaDeTareas: Tarea[],tareasFiltradas:Tarea[]): Promise<Tarea[]>
@@ -65,11 +66,20 @@ export async function imprimirTarea(rl:Interface,tituloBuscar:boolean,listaDeTar
             const vencimiento=await pedir(rl,"5.Ingrese fecha de vencimiento (AAAA-MM-DD)\n",(e)=>validarFecha(e,true,new Date()));
            
             const titulo=mantenerActualizarString(nuevoTitulo,listaDeTareas[indiceEditar].titulo);
-            const estado=mantenerActualizarString(nuevoEstado,listaDeTareas[indiceEditar].estado);
+            const estado = estadoDesde(mantenerActualizarString(nuevoEstado, listaDeTareas[indiceEditar].estado.codigo));
             const dificultad=mantenerActualizarEntero(nuevaDificultad,listaDeTareas[indiceEditar].dificultad);
             const tareaEditada = aplicarEdicion(listaDeTareas[indiceEditar],titulo,resolverEdicion(nuevaDescripcion, listaDeTareas[indiceEditar].descripcion),estado,Number(dificultad),resolverEdicionFecha(vencimiento,listaDeTareas[indiceEditar].fechaVencimiento), new Date());
-            //Escribimos nuevamente:
-            const listaActualizada = listaDeTareas.map((tarea, i) => i === indiceEditar ? tareaEditada : tarea);
+            //Escribimos nuevamente, si el mismo indice entonces pasamos la tareaEditada a toda la msima lista.
+            const listaActualizada = listaDeTareas.map((function(tarea:Tarea,indice:number){
+            if(indice===indiceEditar)
+            {
+                return tareaEditada;
+            } 
+            else
+            {
+                return tarea;
+            }
+            }));
             // escribir archivo:
             const mensaje="¡Datos guardados!\n";
             await escribirArchivo(listaActualizada,mensaje);
