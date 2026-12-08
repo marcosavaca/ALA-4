@@ -5,7 +5,7 @@ import {imprimirTarea,imprimirSoloTitulos} from "./mostrar.ts";
 import type { Interface } from "node:readline/promises";
 import { randomUUID } from "node:crypto";
 import { escribirArchivo } from "./readwrite.ts";
-import { Estado } from "./estado.ts";             // agregar arriba
+import { Estado } from "./estado.ts";        
 import { estadoDesde, estados } from "./estados.ts";
 
 //funcion no pura
@@ -219,9 +219,9 @@ type categoria = {  readonly valor: string | number | Estado;  readonly nombre: 
 // Este readonly solom protege que no sea haga: categoriasEstado.push(),etc es decir el tamaño del array.
 const categoriasEstado:  categoria[] = estados.map(
 // funcion de callback para el map:
-(function(estado:Estado):{valor:string,nombre:string}
+(function(estado:Estado):{valor:Estado,nombre:string}
 {
-return { valor: estado.codigo, nombre: estado.nombre };
+return { valor: estado, nombre: estado.nombre };
 }
 ));
 

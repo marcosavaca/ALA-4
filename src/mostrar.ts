@@ -86,6 +86,19 @@ export async function imprimirTarea(rl:Interface,tituloBuscar:boolean,listaDeTar
             return listaActualizada;
     }
 
+//funcion no pura: imprime los titulos numerados, o un aviso si la lista esta vacia.
+export function mostrarTitulos(tareas: Tarea[]): void
+{
+    if (tareas.length === 0)
+    {
+        console.log("No hay tareas para mostrar.\n");
+    }
+    else
+    {
+        console.log(tareas.map(imprimirSoloTitulos).join("\n"));
+    }
+}
+
 //funcion pura que evita el for en imprimirTarea
 export function imprimirSoloTitulos(elemento:Tarea,indice:number): string
 {

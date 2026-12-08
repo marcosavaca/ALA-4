@@ -2,9 +2,13 @@ import { Tarea } from "./tipos.ts";
 import { encadenar, sacarEspacios, aMinusculas, sacarTildes,pedir,validarNumero } from "./entrada.ts";
 import {control} from "./validaciones.ts"
 import { Interface } from "node:readline/promises";
+import { validarDato } from "./entrada.ts";
+import {mostrarTitulos} from "./mostrar.ts";
 
-export async function menuConsultas(rl: Interface, listaDeTareas: Tarea[]): Promise<Tarea[]> {
-  if (control(listaDeTareas)) {
+export async function menuConsultas(rl: Interface, listaDeTareas: Tarea[]): Promise<Tarea[]> 
+{
+  if (control(listaDeTareas))
+  {
     console.log("Todavia no hay tareas cargadas.\n");
     return listaDeTareas;
   }
@@ -14,13 +18,18 @@ export async function menuConsultas(rl: Interface, listaDeTareas: Tarea[]): Prom
   const ahora = new Date();
   const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
 
-  switch (consulta) {
+  switch (consulta) 
+  {
     case 1:
-      return listarPrioridadAlta(listaDeTareas, hoy);
+       mostrarTitulos(listarPrioridadAlta(listaDeTareas, hoy));
+       return listaDeTareas;
     case 2:
-      return tareasRelacionadas(await rl.question("Ingrese un título: "), listaDeTareas);
+      const titulo = await pedir(rl, "Ingrese un titulo: \n", (e) => validarDato(e, null, true));
+      mostrarTitulos(tareasRelacionadas(titulo, listaDeTareas));
+      return listaDeTareas;
     case 3:
-      return tareasVencidas(listaDeTareas, hoy);
+      mostrarTitulos(tareasVencidas(listaDeTareas, hoy));
+      return listaDeTareas;
     default:
       return listaDeTareas;
   }
@@ -112,12 +121,14 @@ function relacionadaCon(titulo: string): (tarea: Tarea) => boolean {
 }
 
 // 1. Callback para filtrar palabras clave (más de 3 letras)
-function esPalabraClave(palabra: string): boolean {
+function esPalabraClave(palabra: string): boolean
+{
   return palabra.length > 3;
 }
 
 // Función pura: extrae palabras importantes de un texto
-function palabrasClave(texto: string): string[] {
+function palabrasClave(texto: string): string[] 
+{
   return texto.split(" ").filter(esPalabraClave);
 }
 
