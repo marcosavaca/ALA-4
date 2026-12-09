@@ -20,7 +20,7 @@ export async function pedir<T>(rl: Interface, mensaje: string, validar: (entrada
     }
     catch(error)
     {
-       console.log(`Ocurrio un error inesperado: ${error}`);
+        throw new Error(`No se pudo leer la entrada: ${error}`);
     }
     //Llamada recursion sin while.
      return pedir(rl, mensaje, validar);
@@ -30,10 +30,10 @@ export function validarDato(entrada: string, opcionesValidas: string[] | null, o
 {
     if (opcionesValidas)
     {
-        const minus = entrada.toLocaleUpperCase();
-        if (opcionesValidas.includes(minus))
+        const mayusculas = entrada.toLocaleUpperCase();
+        if (opcionesValidas.includes(mayusculas))
         {
-            return { ok: true, valor: minus };
+            return { ok: true, valor: mayusculas };
         }
         else
         {
@@ -55,26 +55,38 @@ export function validarDato(entrada: string, opcionesValidas: string[] | null, o
 // funcion pura, Se devuelve objeto tipo Resultado que es string o undefined
 export function validarFecha(entrada: string, editar: boolean, hoy: Date): Resultado<string>
 {
-    const fechaSinHora=new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())
-    if (entrada === "")
+
+    // El usuario esta en creacion de tarea y quiere omitir la fecha vencimiento:
+    if (entrada === "" && !editar)
     {
         return { ok: true, valor: "" };
     }
+    //el usuario esta en editar y quiere dejar en blanco la fecha:
     if (entrada.trim() === "" && editar)
     {
         return { ok: true, valor: " " };
     }
+
+    // El usuario esta en creacion de tarea para fecha vencimiento o editar fecha vencimiento y vemos si tiene el fomato corecto:
     if (!/^\d{4}-\d{2}-\d{2}$/.test(entrada))
     {
         return { ok: false, error: "Formato no válido. Usa el formato AAAA-MM-DD o presiona Enter para omitir.\n" };
     }
 
-    const [anio, mes, dia] = entrada.split("-").map(Number);
+    const arrayFecha = entrada.split("-").map(Number);
+    const anio=arrayFecha[0];
+     const mes=arrayFecha[1];
+    const dia=arrayFecha[2];
+    // Pasamos a Date para utilizar getTime, getFullYar, getMonth, getDate  que el primero es para pasar de milisegundos en este caso sin hora.
+    // Los otros tres es para ver si la fecha es valida ejemplo 30 de febrero no existe y se pasa al siguiente mes y es diferente 
+   // a lo que paso el usuario.
     const fecha = new Date(anio, mes - 1, dia);
     if (fecha.getFullYear() !== anio || fecha.getMonth() !== mes - 1 || fecha.getDate() !== dia)
     {
         return { ok: false, error: "Mes y/o día no válidos\n" };
     }
+    // Si la fecha de hoy es mayor a la fecha de vencimiento entonces es invaldia.
+    const fechaSinHora=new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())
     if (fecha < fechaSinHora)
     {
         return { ok: false, error: "La fecha debe ser mayor o igual a la de hoy.\n" };
@@ -85,25 +97,12 @@ export function validarFecha(entrada: string, editar: boolean, hoy: Date): Resul
     }
 }
 
-//funcion pura, Se devulve el objeto tipo Resultado que es number o undefined.
-export function validarNumero(entrada: string, min: number | undefined, max: number | undefined): Resultado<number>
+//funcion pura, es solo para opciones de menu y no propiedades de la tarea.
+export function validarNumero(entrada: string, min: number, max: number ): Resultado<number>
 {
     const texto = entrada.trim();
     const numero = Number(texto);
-
-    if (min === undefined || max === undefined)
-    {
-        if (texto === "" || isNaN(numero))
-        {
-            return { ok: false, error: "Ingrese un numero valido.\n" };
-        }
-        else
-        {
-            return { ok: true, valor: numero };
-        }
-    }
-    else
-    {
+        //
         if (texto !== "" && !isNaN(numero) && numero >= min && numero <= max)
         {
             return { ok: true, valor: numero };
@@ -112,11 +111,11 @@ export function validarNumero(entrada: string, min: number | undefined, max: num
         {
             return { ok: false, error: `Ingrese un numero entre ${min} y ${max}.\n` };
         }
-    }
+    
 }
 
 
-// composcion de funciones:
+// composicion de funciones:
 export function encadenar(primera: (entrada: string) => string,  segunda: (entrada: string) => string, tercera: (entrada: string) => string): (entrada: string) => string {
     return function (entrada: string): string 
     {

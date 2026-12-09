@@ -6,7 +6,7 @@ export class Terminada extends Estado
     readonly codigo = "T";
     readonly nombre = "Terminada";
 
-    estaActiva(): boolean
+    override estaActiva(): boolean
     {
         return false;
     }

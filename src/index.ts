@@ -1,12 +1,11 @@
 import{pedir,validarNumero} from "./entrada.ts"
-import {verTareas, agregarTarea, buscarTareas,ordenarTareas,eliminarTarea,obtenerEstadisticas} from "./operaciones.ts";
+import {verTareas, agregarTarea, buscarTareas,ordenarTareas,eliminarTarea} from "./operaciones.ts";
 import { Tarea } from "./tipos.ts";
+import { obtenerEstadisticas } from "./estadisticas.ts";
 import { cargarTareas,escribirArchivo } from "./readwrite.ts";
 import { createInterface,Interface } from "node:readline/promises";
 import {imprimirTarea} from "./mostrar.ts";
 import { menuConsultas } from "./consultas.ts";
-
-
 
 
 //funcion no pura:

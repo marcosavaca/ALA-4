@@ -10,6 +10,7 @@ export abstract class Estado
     abstract readonly nombre: string;
 
    // es un metodo para saber si esta activa es decir pendiente o en curso, las subclases Pendiente,enCurso devuelven true. 
+   //Con este metodo se aplica polimorfismo ya que cada subclase la reescribe devolviendo false/ true dependiendo la subclase.
     abstract estaActiva(): boolean;
 
     

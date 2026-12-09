@@ -6,7 +6,7 @@ export class EnCurso extends Estado
     readonly codigo = "E";
     readonly nombre = "En curso";
 
-    estaActiva(): boolean
+    override estaActiva(): boolean
     {
         return true;
     }
