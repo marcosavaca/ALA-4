@@ -8,6 +8,6 @@ export class Cancelada extends Estado
 
     override estaActiva(): boolean
     {
-        return true;
+        return false;
     }
 }

@@ -170,7 +170,7 @@ export async function eliminarTarea(rl: Interface, listaDeTareas: Tarea[]): Prom
     }
 
     const tareaAEliminar = tareasFiltradas[indice - 1];
-    console.log(tareaAEliminar.mostrarDetalle());
+    tareaAEliminar.mostrarDetalle();
 
     const decision = await pedir(rl, "De verdad queres eliminar esta tarea? (S)i / (N)o \n", (e) => validarDato(e, ["S", "N"], true));
     if (decision === "N")

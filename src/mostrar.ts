@@ -47,7 +47,7 @@ export async function imprimirTarea(rl:Interface,tituloBuscar:boolean,listaDeTar
                 return listaDeTareas;
         }
             
-            console.log(listaDeTareas[indiceEditar].mostrarDetalle());  //Ahora a cada instancia de la tarea tiene su propio comportamiento de mostrar sus atributos
+            listaDeTareas[indiceEditar].mostrarDetalle();  //Ahora a cada instancia de la tarea tiene su propio comportamiento de mostrar sus atributos
             console.log("Si deseas editarla presione E o 0 para volver. \n");
             const entrada2 =await pedir(rl, ">  \n",(e)=>validarDato(e,["E","0"],true));
             if(entrada2==="0")
