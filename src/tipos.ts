@@ -39,16 +39,17 @@ export class Tarea
             );   
     }
  
-    //funciion no pura:
-    mostrarDetalle():string
-    {
-        return `Titulo: ${this.titulo}\nEstado: ${this.estado.nombre}\nDificultad: ${diccionario[this.dificultad]}\n`
-        + esVacio(this.descripcion, "Descripcion")
-        + esVacio(this.fechaCreacion, "Fecha de creacion")
-        + esVacio(this.ultimaEdicion, "Ultima edicion")
-        + esVacio(this.fechaVencimiento, "Fecha de vencimiento");
-
-    }
+ //funciion no pura xD:
+mostrarDetalle(): void 
+{
+  console.log(`Titulo: ${this.titulo}`);
+  console.log(`Estado: ${this.estado.nombre}`);
+  console.log(`Dificultad: ${diccionario[this.dificultad]}`);
+  console.log(esVacio(this.descripcion, "Descripcion"));
+  console.log(esVacio(this.fechaCreacion, "Fecha de creacion"));
+  console.log(esVacio(this.ultimaEdicion, "Ultima edicion"));
+  console.log(esVacio(this.fechaVencimiento, "Fecha de vencimiento"));
+}
 }
 
 type Diccionario={
