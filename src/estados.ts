@@ -25,6 +25,7 @@ const estadoPorTexto:EstadoPorTexto=
 
 // Devuelve el estado que corresponde a un texto ("P", "PENDING"
  //Es unknow por que se usa en parsearTarea cuando se esta leyendo el archivo taks.json y puede venir undefined,etc.
+ // Esta en editar,agregar y cargarTareas para parsear.
 export function estadoDesde(texto: unknown): Estado
 {
     // Si el tipo es string de la propiedad y se puede relacionar con uno del diccionario entonces devuelve la subclase correspondiente.

@@ -32,7 +32,8 @@ export async function imprimirTarea(rl:Interface,tituloBuscar:boolean,listaDeTar
         const entrada = await pedir(rl,"Introduce el numero de la tarea o 0 para volver \n",(e)=> validarNumero(e,0,tareasFiltradas.length));
     
         const indice = Number(entrada);
-        if (indice===0)
+        //Control adicional por las dudas:
+        if (indice===0  || indice < 1 || indice > tareasFiltradas.length)
         {
          return listaDeTareas;
         }
