@@ -77,13 +77,13 @@ export function resolverDificultad(dificultad: string): number
 // funcion pura:
 export function mantenerActualizarString(entrada: string , valorAnterior: string): string
 {
-    if(entrada==="")
+    if (entrada.trim() === "")
     {
-    return valorAnterior;    
+        return valorAnterior;
     }
     else
     {
-    return entrada;
+        return entrada;
     }
 }
 // funcion pura:
