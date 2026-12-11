@@ -21,8 +21,6 @@ export class Tarea
         this.ultimaEdicion = ultimaEdicion;
         this.fechaVencimiento = fechaVencimiento;
         this.dificultad = dificultad;
-        // congelamos la tarea: a partir de aca nadie puede modificarla, solo crear una nueva con editar.
-        Object.freeze(this);
     }
     // funcionn pura.
     editar(nuevoTitulo: string,nuevaDescripcion: string | null, nuevoEstado: Estado,fechaCreacion: Date | null,nuevafechaEdicion: Date | null,  nuevaFechaVencimiento: Date | null, nuevaDificultad: number ): Tarea 
