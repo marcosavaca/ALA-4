@@ -60,7 +60,7 @@ export async function imprimirTarea(rl:Interface,tituloBuscar:boolean,listaDeTar
             console.log("-Si deseas mantener los valores de un atributo, simplemente dejalo en blanco (no espacio) \n");
             console.log("-Si deseas dejar en blanco un atributo, escribe un espacio. \n");
             // A los atributos que pueden sar vacios se les agrega a opciones validas un espacio: " ".
-            const nuevoTitulo= await pedir (rl,"1. Nuevo titulo:\n",(e)=>validarDato(e,null, true));
+            const nuevoTitulo= await pedir (rl,"1. Nuevo titulo:\n",(e)=>validarDato(e,null, false));
             const nuevaDescripcion= await pedir (rl,"2. Nueva descripcion:\n",(e)=>validarDato(e,null,false));
             const nuevoEstado=await pedir(rl, "3. Estado ([P]endiente/[E]n curso/[T]erminada/[C]ancelada) o dejalo en blanco para mantener(no espacio) \n",(e)=>validarDato(e, ["P", "E", "T", "C",""], true));
             const nuevaDificultad = await pedir(rl, "4. Dificultad ([1]/[2]/[3]) o dejalo en blanco para mantener(no espacio) \n",(e)=>validarDato(e,["1", "2", "3",""],true));
