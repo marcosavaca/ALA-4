@@ -63,6 +63,15 @@ export function resolverEdicionFecha(entrada: string, valorAnterior: Date | null
     const [anio, mes, dia] = entrada.split("-").map(Number);
     return new Date(anio, mes - 1, dia);            // nueva fecha (-1 por que llega hasta 11 js.
 }
+// funcion pura: si el usuario no eligio dificultad por defecto es 1.
+export function resolverDificultad(dificultad: string): number
+{
+    if (dificultad === "")
+    {
+        return 1;
+    }
+    return Number(dificultad);
+}
 
 //Son dos funciones iguales por que se tiene que marca error si se coloca: number | string.
 // funcion pura:

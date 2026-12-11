@@ -47,7 +47,7 @@ function parsearTareaYAgregarId(elemento:unknown):Tarea | null
       return null;
     }
     // Se agrega cada atributo  y se corrige ya que los atributos por defecto tiene correcto su tipo por lo menos.
-    const idFinal = obtenerTextoConDefault(registro.id, randomUUID());
+    const idFinal = obtenerIdOCrear(registro.id, randomUUID());
     const descripcionFinal = obtenerTextoOpcional(registro.descripcion);
     const estadoFinal = estadoDesde(registro.estado);
     const fechaCreacionFinal = obtenerFechaOpcional(registro.fechaCreacion);
@@ -76,31 +76,27 @@ function obtenerTextoOpcional(valor: unknown): string | null
   return valor;
 }
 
-function obtenerTextoConDefault(valor: unknown, valorPorDefecto: string): string {
+function obtenerIdOCrear(valor: unknown, idCreado: string): string {
 
   if (typeof valor === "string" && valor.trim() !== "") 
    {
      return valor;
    }
-  return valorPorDefecto;
+  return idCreado;
 }
 
-function obtenerFechaOpcional(valor: unknown): Date | null 
+function obtenerFechaOpcional(valor: unknown): Date | null
 {
-  if (typeof valor === "string" || typeof valor === "number" || valor instanceof Date) 
+    if (typeof valor !== "string")
     {
-     const fecha = new Date(valor);
-
-     if(Number.isNaN(fecha.getTime()))
-      {
-        return null; //Si no es un numero la fecha pasada por tasks.JSON.
-      }
-     else
-      {
-      return fecha;// Mantenemos.
-      } 
+        return null; // No existe o no es texto.
     }
-  return null; //Ni siquiera existe.
+    const fecha = new Date(valor);
+    if (Number.isNaN(fecha.getTime()))
+    {
+        return null; // Es texto, pero no es una fecha valida ejemplo 30 de febrero xd.
+    }
+    return fecha;
 }
 
 // Se le coloca el type predicate por que parsearTareaYAgregarId devuelve algo tipo null o tarea y typescript obliga a definir un solo tipo de 

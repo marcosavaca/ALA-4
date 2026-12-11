@@ -56,12 +56,12 @@ export function validarDato(entrada: string, opcionesValidas: string[] | null, o
 export function validarFecha(entrada: string, editar: boolean, hoy: Date): Resultado<string>
 {
 
-    // El usuario esta en creacion de tarea y quiere omitir la fecha vencimiento:
-    if (entrada === "" && !editar)
+    // El usuario esta en creacion de tarea y quiere omitir la fecha vencimiento, o si el usuario esta en editar y tambien quiere omitir resolverEdicionFecha se encarga
+    if (entrada === "")
     {
         return { ok: true, valor: "" };
     }
-    //el usuario esta en editar y quiere dejar en blanco la fecha:
+    //el usuario esta en editar y quiere dejar en blanco la fecha, en creacion es inalido el dejar en blanco.
     if (entrada.trim() === "" && editar)
     {
         return { ok: true, valor: " " };

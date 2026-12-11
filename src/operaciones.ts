@@ -1,6 +1,6 @@
 import { pedir,validarDato, validarFecha, validarNumero,encadenar,sacarEspacios,sacarTildes,aMinusculas } from "./entrada.ts";
 import { Tarea } from "./tipos.ts";
-import {control,resolverEdicionFecha,creacionFecha,filtrarPorDescripcion,filtrarPorDificultad,filtrarPorTitulo,filtrarPorEstado,eliminarPorId} from "./validaciones.ts"
+import {control,resolverEdicionFecha,creacionFecha,filtrarPorDescripcion,filtrarPorDificultad,filtrarPorTitulo,filtrarPorEstado,eliminarPorId, resolverDificultad} from "./validaciones.ts"
 import {imprimirTarea,imprimirSoloTitulos} from "./mostrar.ts";
 import type { Interface } from "node:readline/promises";
 import { randomUUID } from "node:crypto";
@@ -23,7 +23,7 @@ export async function agregarTarea(rl:Interface):Promise<Tarea>
          const ultimaEdicionus = await pedir(rl,"7.¿Desea agregar fecha de edicion? [S]í / [N]o:\n",(e)=>validarDato(e, ["S", "N"],false));
          const{ fechaCreacion, ultimaEdicion }=creacionFecha(fechaCreacionus,ultimaEdicionus,new Date()); 
         //converitmos en number dificultadus ya que validarDato devuelve solo string aunque vuelve como numero es string
-        return crearTarea(randomUUID(),titulous,descripcionus,estadous,fechaCreacion,ultimaEdicion,vencimiento,Number(dificultadus));
+        return crearTarea(randomUUID(),titulous,descripcionus,estadous,fechaCreacion,ultimaEdicion,vencimiento,dificultadus);
    
     }
 
@@ -113,7 +113,7 @@ export function aplicarEdicion(tareaActual: Tarea, titulo: string, descripcion: 
     );
 }
 
-function crearTarea(id: string,titulous: string, descripcionus: string | null, estadous: string | null, fechaCreacion: Date | null, ultimaEdicion: Date| null,vencimiento: string,dificultadus: number)
+function crearTarea(id: string,titulous: string, descripcionus: string | null, estadous: string | null, fechaCreacion: Date | null, ultimaEdicion: Date| null,vencimiento: string,dificultadus: string)
 :Tarea{
     return new Tarea(
             id,
@@ -124,7 +124,7 @@ function crearTarea(id: string,titulous: string, descripcionus: string | null, e
             fechaCreacion,
             ultimaEdicion,
             resolverEdicionFecha(vencimiento,null),
-            Number(dificultadus) || 1
+            resolverDificultad(dificultadus)
         );
 
 }
