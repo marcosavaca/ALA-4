@@ -46,7 +46,7 @@ async function menu(rl:Interface,listaDeTareas:Tarea[]): Promise<void>
                 return menu(rl,await eliminarTarea(rl, listaDeTareas))
             case 6:
                 const criterio=await pedir(rl,"(1):Total de tareas,(2):Porcentaje segun estado,(3):Porcentaje segun dificultad \n",(e)=>validarNumero(e,1,3));
-                return menu(rl,await obtenerEstadisticas(criterio,rl, listaDeTareas))
+                return menu(rl,await obtenerEstadisticas(criterio, listaDeTareas))
             case 7:
               return menu(rl, await menuConsultas(rl, listaDeTareas));
             case 0: 

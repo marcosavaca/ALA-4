@@ -4,7 +4,7 @@ import { Estado } from "./estado.ts";
 import { control } from "./validaciones.ts";
 import { estados } from "./estados.ts";
 
-export async function obtenerEstadisticas(criterio:number,rl:Interface, listaDeTareas:Tarea[]):Promise<Tarea[]>
+export  function obtenerEstadisticas(criterio:number, listaDeTareas:Tarea[]):Tarea[]
 {
     if (control(listaDeTareas))
     {
